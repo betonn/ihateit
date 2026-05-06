@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ihateit — The Internet's Complaint Box</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070709;
+      --bg2: #0e0e12;
+      --surface: #13131a;
+      --surface2: #1c1c26;
+      --border: #24242f;
+      --border2: #2e2e3e;
+      --primary: #ff3535;
+      --primary2: #ff7a1a;
+      --gradient: linear-gradient(135deg, #ff3535 0%, #ff7a1a 100%);
+      --gradient-soft: linear-gradient(135deg, rgba(255,53,53,.12) 0%, rgba(255,122,26,.08) 100%);
+      --text: #ececf1;
+      --text2: #a0a0b8;
+      --muted: #555568;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,.5);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── Header ── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,7,9,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo .flame { font-size: 1.4rem; }
+    .logo .hate { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .header-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Layout ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* ── View toggle ── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem 2.5rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--gradient-soft);
+      border: 1px solid rgba(255,53,53,.25);
+      border-radius: 999px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary2);
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 .word-hate {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--text2);
+      font-size: 1.05rem;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* ── Submit Form ── */
+    .submit-section {
+      max-width: 640px;
+      margin: 0 auto 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+    }
+
+    .card-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 0.4rem;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0.7rem 1rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,53,53,.12);
+    }
+
+    .field textarea { resize: vertical; min-height: 100px; }
+    .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .form-msg {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .msg-ok { color: #4ade80; }
+    .msg-err { color: var(--primary); }
+
+    /* ── Search bar ── */
+    .search-row {
+      max-width: 960px;
+      margin: 0 auto 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 0.65rem 1rem 0.65rem 2.5rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255,53,53,.1);
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+
+    .sort-select {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text2);
+      padding: 0.65rem 0.9rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555568' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      transition: border-color 0.2s;
+    }
+
+    .sort-select:focus { border-color: var(--primary); outline: none; }
+
+    /* ── Section header ── */
+    .section-header {
+      max-width: 960px;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+
+    .total-pill {
+      font-size: 0.7rem;
+      background: var(--gradient-soft);
+      border: 1px solid rgba(255,53,53,.2);
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+      color: var(--primary2);
+      font-weight: 600;
+    }
+
+    /* ── Website Grid ── */
+    .website-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .site-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .site-card:hover {
+      border-color: rgba(255,53,53,.4);
+      box-shadow: 0 0 0 1px rgba(255,53,53,.15), var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .site-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .site-url {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.3;
+    }
+
+    .hate-badge {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--gradient-soft);
+      border: 1px solid rgba(255,53,53,.2);
+      border-radius: 999px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary2);
+      white-space: nowrap;
+    }
+
+    .site-excerpt {
+      font-size: 0.84rem;
+      color: var(--text2);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .site-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .site-meta .view-link {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      max-width: 960px;
+      margin: 2rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .page-btn {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text2);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .page-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .page-btn.active { background: var(--gradient); border-color: transparent; color: #fff; font-weight: 700; }
+
+    .page-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0 0.5rem;
+    }
+
+    /* ── Empty / Loading states ── */
+    .empty-state {
+      max-width: 960px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 4rem 1rem;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 0.75rem; }
+    .empty-state p { color: var(--muted); font-size: 0.95rem; }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .skel-line { height: 13px; }
+
+    /* ── Site Detail View ── */
+    .detail-header {
+      padding: 2rem 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text2);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+
+    .back-btn:hover { border-color: var(--border2); color: var(--text); }
+
+    .detail-site-name {
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .stat-chip .num {
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-chip .label { color: var(--text2); }
+
+    .detail-body {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .detail-body { grid-template-columns: 1fr; }
+      .detail-form { order: -1; }
+    }
+
+    /* ── Comment cards ── */
+    .comment-list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    .comment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      transition: border-color 0.2s;
+      animation: fadein 0.2s ease;
+    }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .comment-card:hover { border-color: var(--border2); }
+
+    .comment-quote {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .comment-meta {
+      margin-top: 0.65rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .detail-form {
+      position: sticky;
+      top: 78px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="navigate('home')">
+      <span class="flame">🔥</span>
+      <span>i<span class="hate">hate</span>it</span>
+    </a>
+    <span class="header-count" id="header-count"></span>
+  </div>
+</header>
+
+<!-- ════ HOME VIEW ════ -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <div class="hero-badge">The Internet's Complaint Box</div>
+    <h1>Tell us which site<br>you <span class="word-hate">hate</span></h1>
+    <p>Drop your rant. Others will nod along.</p>
+  </div>
+
+  <div class="container">
+    <!-- Submit form -->
+    <div class="submit-section">
+      <div class="card">
+        <div class="card-title">Add your rant</div>
+        <form id="home-form">
+          <div class="field">
+            <label for="h-website">Website URL or name</label>
+            <input id="h-website" type="text" placeholder="e.g. captcha.google.com" maxlength="500" required />
+          </div>
+          <div class="field">
+            <label for="h-reason">Why do you hate it?</label>
+            <textarea id="h-reason" placeholder="Every time I try to log in it makes me identify 47 traffic lights..." maxlength="2000" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" id="home-submit">Submit my hate</button>
+          <div class="form-msg" id="home-msg"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Search + sort -->
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input class="search-input" id="search-input" type="text" placeholder="Search most hated sites..." />
+      </div>
+      <select class="sort-select" id="sort-select">
+        <option value="hate_count">Most hated</option>
+        <option value="recent">Most recent</option>
+      </select>
+    </div>
+
+    <!-- Section label -->
+    <div class="section-header">
+      <span class="section-title">Sites</span>
+      <span class="total-pill" id="sites-total"></span>
+    </div>
+  </div>
+
+  <!-- Website grid -->
+  <div class="container">
+    <div class="website-grid" id="website-grid"></div>
+    <div class="pagination" id="sites-pagination"></div>
+  </div>
+</div>
+
+<!-- ════ SITE DETAIL VIEW ════ -->
+<div id="view-site" class="view">
+  <div class="container">
+    <div class="detail-header">
+      <a class="back-btn" href="#" onclick="navigate('home')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        All sites
+      </a>
+      <div class="detail-site-name" id="detail-url">Loading...</div>
+      <div class="detail-stats">
+        <div class="stat-chip">
+          <span class="num" id="detail-hate-count">—</span>
+          <span class="label">people hate this</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-body">
+      <!-- Comments -->
+      <div>
+        <div class="section-header" style="margin:0 0 1rem">
+          <span class="section-title">Rants</span>
+          <span class="total-pill" id="comments-total"></span>
+        </div>
+        <div class="comment-list" id="comment-list"></div>
+        <div class="pagination" id="comments-pagination"></div>
+      </div>
+
+      <!-- Add rant form -->
+      <div class="detail-form">
+        <div class="card">
+          <div class="card-title">Add your rant</div>
+          <form id="detail-form">
+            <div class="field">
+              <label for="d-reason">Why do you hate it?</label>
+              <textarea id="d-reason" placeholder="Let it all out..." maxlength="2000" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" id="detail-submit">Submit</button>
+            <div class="form-msg" id="detail-msg"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ihateit &mdash; a safe space for internet rage
+</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────────
+  const state = {
+    sites: { page: 1, q: '', sort: 'hate_count', total: 0 },
+    detail: { id: null, page: 1, total: 0 },
+    totalHates: 0,
+  };
+
+  // ── Utils ──────────────────────────────────────────────
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function timeAgo(dateStr) {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const s = Math.floor(diff / 1000);
+    if (s < 60) return 'just now';
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    const d = Math.floor(h / 24);
+    if (d < 30) return `${d}d ago`;
+    return new Date(dateStr).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function setMsg(el, text, type) {
+    el.textContent = text;
+    el.className = 'form-msg ' + (type === 'ok' ? 'msg-ok' : 'msg-err');
+  }
+
+  // ── Skeleton helpers ───────────────────────────────────
+  function siteCardSkeleton() {
+    const el = document.createElement('div');
+    el.className = 'skeleton-card';
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:.5rem">
+        <div class="skeleton skel-line" style="width:55%"></div>
+        <div class="skeleton skel-line" style="width:22%"></div>
+      </div>
+      <div class="skeleton skel-line" style="width:90%"></div>
+      <div class="skeleton skel-line" style="width:65%"></div>
+      <div class="skeleton skel-line" style="width:30%;margin-top:.25rem"></div>
+    `;
+    return el;
+  }
+
+  function commentSkeleton() {
+    const el = document.createElement('div');
+    el.className = 'skeleton-card';
+    el.innerHTML = `
+      <div class="skeleton skel-line" style="width:95%"></div>
+      <div class="skeleton skel-line" style="width:80%"></div>
+      <div class="skeleton skel-line" style="width:25%;margin-top:.25rem"></div>
+    `;
+    return el;
+  }
+
+  // ── Pagination renderer ────────────────────────────────
+  function renderPagination(containerId, currentPage, total, limit, onPageChange) {
+    const container = document.getElementById(containerId);
+    const totalPages = Math.ceil(total / limit);
+    if (totalPages <= 1) { container.innerHTML = ''; return; }
+
+    container.innerHTML = '';
+
+    const prev = document.createElement('button');
+    prev.className = 'page-btn';
+    prev.textContent = '← Prev';
+    prev.disabled = currentPage === 1;
+    prev.onclick = () => onPageChange(currentPage - 1);
+    container.appendChild(prev);
+
+    const info = document.createElement('span');
+    info.className = 'page-info';
+    info.textContent = `Page ${currentPage} of ${totalPages}`;
+    container.appendChild(info);
+
+    const next = document.createElement('button');
+    next.className = 'page-btn';
+    next.textContent = 'Next →';
+    next.disabled = currentPage >= totalPages;
+    next.onclick = () => onPageChange(currentPage + 1);
+    container.appendChild(next);
+  }
+
+  // ── API calls ──────────────────────────────────────────
+  async function fetchSites() {
+    const { page, q, sort } = state.sites;
+    const params = new URLSearchParams({ page, sort });
+    if (q) params.set('q', q);
+    const res = await fetch(`/api/websites?${params}`);
+    return res.json();
+  }
+
+  async function fetchComments(websiteId, page) {
+    const res = await fetch(`/api/comments?website_id=${websiteId}&page=${page}`);
+    return res.json();
+  }
+
+  // ── Home view ──────────────────────────────────────────
+  async function loadSites() {
+    const grid = document.getElementById('website-grid');
+    const totalEl = document.getElementById('sites-total');
+
+    grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) grid.appendChild(siteCardSkeleton());
+
+    let data;
+    try {
+      data = await fetchSites();
+    } catch {
+      grid.innerHTML = '<div class="empty-state"><div class="icon">⚡</div><p>Failed to load. Try refreshing.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = '';
+    state.sites.total = data.total;
+    totalEl.textContent = `${data.total.toLocaleString()}`;
+
+    if (data.websites.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">🏳️</div>
+        <p>${state.sites.q ? 'No sites match your search.' : 'No rants yet. Be the first!'}</p>
+      </div>`;
+    } else {
+      data.websites.forEach(site => grid.appendChild(makeSiteCard(site)));
+    }
+
+    renderPagination('sites-pagination', data.page, data.total, data.limit, (p) => {
+      state.sites.page = p;
+      loadSites();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function makeSiteCard(site) {
+    const card = document.createElement('div');
+    card.className = 'site-card';
+    card.innerHTML = `
+      <div class="site-card-top">
+        <div class="site-url">${esc(site.url)}</div>
+        <div class="hate-badge">🔥 ${site.hate_count.toLocaleString()}</div>
+      </div>
+      <div class="site-excerpt" id="excerpt-${site.id}">Loading preview...</div>
+      <div class="site-meta">
+        <span>Last hated ${timeAgo(site.last_hated_at)}</span>
+        <span class="view-link">View rants →</span>
+      </div>
+    `;
+    card.addEventListener('click', () => navigate('site', site.id));
+
+    fetchComments(site.id, 1).then(d => {
+      const el = document.getElementById(`excerpt-${site.id}`);
+      if (el && d.comments && d.comments[0]) {
+        el.textContent = d.comments[0].reason;
+      } else if (el) {
+        el.textContent = 'No comments yet.';
+      }
+    }).catch(() => {
+      const el = document.getElementById(`excerpt-${site.id}`);
+      if (el) el.textContent = '';
+    });
+
+    return card;
+  }
+
+  // ── Site detail view ───────────────────────────────────
+  async function loadDetail(id, page = 1) {
+    document.getElementById('detail-url').textContent = 'Loading...';
+    document.getElementById('detail-hate-count').textContent = '—';
+    document.getElementById('comments-total').textContent = '';
+
+    const list = document.getElementById('comment-list');
+    list.innerHTML = '';
+    for (let i = 0; i < 5; i++) list.appendChild(commentSkeleton());
+
+    let data;
+    try {
+      data = await fetchComments(id, page);
+    } catch {
+      list.innerHTML = '<div class="empty-state"><div class="icon">⚡</div><p>Failed to load.</p></div>';
+      return;
+    }
+
+    if (data.error) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🤔</div><p>${esc(data.error)}</p></div>`;
+      return;
+    }
+
+    const { website, comments, total, limit } = data;
+    state.detail.id = id;
+    state.detail.page = page;
+    state.detail.total = total;
+
+    document.getElementById('detail-url').textContent = website.url;
+    document.getElementById('detail-hate-count').textContent = website.hate_count.toLocaleString();
+    document.getElementById('comments-total').textContent = `${total.toLocaleString()}`;
+    document.title = `${website.url} — ihateit`;
+
+    list.innerHTML = '';
+    if (comments.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="icon">🧊</div><p>No rants yet for this site. Add yours!</p></div>';
+    } else {
+      comments.forEach(c => list.appendChild(makeCommentCard(c)));
+    }
+
+    renderPagination('comments-pagination', page, total, limit, (p) => {
+      loadDetail(id, p);
+      document.getElementById('view-site').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  function makeCommentCard(comment) {
+    const card = document.createElement('div');
+    card.className = 'comment-card';
+    card.innerHTML = `
+      <div class="comment-quote">${esc(comment.reason)}</div>
+      <div class="comment-meta">${timeAgo(comment.created_at)}</div>
+    `;
+    return card;
+  }
+
+  // ── Router ─────────────────────────────────────────────
+  function navigate(view, id) {
+    if (view === 'site' && id) {
+      window.location.hash = `site/${id}`;
+    } else {
+      window.location.hash = '';
+    }
+  }
+
+  function route() {
+    const hash = window.location.hash.replace('#', '');
+    const homeView = document.getElementById('view-home');
+    const siteView = document.getElementById('view-site');
+
+    if (hash.startsWith('site/')) {
+      const id = parseInt(hash.slice(5));
+      if (id) {
+        homeView.classList.remove('active');
+        siteView.classList.add('active');
+        loadDetail(id, 1);
+        return;
+      }
+    }
+
+    siteView.classList.remove('active');
+    homeView.classList.add('active');
+    document.title = 'ihateit — The Internet\'s Complaint Box';
+    loadSites();
+  }
+
+  window.addEventListener('hashchange', route);
+
+  // ── Search + sort ──────────────────────────────────────
+  let searchTimer;
+  document.getElementById('search-input').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.sites.q = e.target.value.trim();
+      state.sites.page = 1;
+      loadSites();
+    }, 350);
+  });
+
+  document.getElementById('sort-select').addEventListener('change', e => {
+    state.sites.sort = e.target.value;
+    state.sites.page = 1;
+    loadSites();
+  });
+
+  // ── Home submit form ───────────────────────────────────
+  document.getElementById('home-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('home-submit');
+    const msg = document.getElementById('home-msg');
+    const website_url = document.getElementById('h-website').value.trim();
+    const reason = document.getElementById('h-reason').value.trim();
+
+    btn.disabled = true;
+    msg.textContent = '';
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ website_url, reason }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMsg(msg, 'Hate recorded. The internet knows.', 'ok');
+        e.target.reset();
+        state.sites.page = 1;
+        loadSites();
+      } else {
+        setMsg(msg, data.error || 'Something went wrong.', 'err');
+      }
+    } catch {
+      setMsg(msg, 'Network error. Try again.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Detail submit form ─────────────────────────────────
+  document.getElementById('detail-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('detail-submit');
+    const msg = document.getElementById('detail-msg');
+    const reason = document.getElementById('d-reason').value.trim();
+    const website_url = document.getElementById('detail-url').textContent;
+
+    btn.disabled = true;
+    msg.textContent = '';
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ website_url, reason }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMsg(msg, 'Rant added!', 'ok');
+        e.target.reset();
+        loadDetail(state.detail.id, 1);
+      } else {
+        setMsg(msg, data.error || 'Something went wrong.', 'err');
+      }
+    } catch {
+      setMsg(msg, 'Network error. Try again.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── Boot ───────────────────────────────────────────────
+  route();
+</script>
+</body>
+</html>

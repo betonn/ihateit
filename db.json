@@ -1,0 +1,9 @@
+{
+  "d1_databases": [
+    {
+      "binding": "my_db_name",
+      "database_name": "my-db-name",
+      "database_id": "d2a11151-f3f0-4c23-a95c-c27cd315a0b9"
+    }
+  ]
+}
